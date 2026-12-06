@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Athletic_360",
+    "slug": "athletic-360",
+    "version": "0.1.0",
+    "orientation": "default",
+    "scheme": "athletic360",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.athletic360.app"
+    },
+    "android": {
+      "package": "com.athletic360.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-status-bar",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

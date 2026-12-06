@@ -1,0 +1,35 @@
+[project]
+name = "athletic-360-backend"
+version = "0.1.0"
+description = "Athletic_360 FastAPI + PostgreSQL + Redis modular monolith backend"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.13.3",
+    "argon2-cffi>=23.1.0",
+    "fastapi>=0.115.0",
+    "psycopg[binary]>=3.2.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "pyjwt>=2.9.0",
+    "redis>=5.1.0",
+    "sqlalchemy>=2.0.35",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27.2",
+    "pytest>=8.3.3",
+    "ruff>=0.7.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
