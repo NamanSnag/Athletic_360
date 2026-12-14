@@ -36,12 +36,27 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    dev_origin_regex = (
+        r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|"
+        r"10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$"
+        if settings.environment == "development"
+        else None
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
+        allow_origin_regex=dev_origin_regex,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Active-Context"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Active-Context",
+            "Accept",
+            "Cache-Control",
+            "Pragma",
+            "X-Requested-With",
+        ],
     )
 
     @app.exception_handler(Exception)

@@ -7,7 +7,13 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 from app.core.config import get_settings
 from app.core.database import Base
+from app.modules.audit.models import AuditLog, VerificationDecision  # noqa: F401
+from app.modules.auth.models import AccountCredential, Session, User, VerificationToken  # noqa: F401
+from app.modules.authz.models import Role, UserRoleAssignment  # noqa: F401
+from app.modules.organizations.models import Organization, OrganizationType, State  # noqa: F401
+from app.modules.profiles.models import AthleteProfile, CoachProfile  # noqa: F401
 from app.modules.sports_engine.models import Sport  # noqa: F401
+from app.modules.tournaments.models import Tournament  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

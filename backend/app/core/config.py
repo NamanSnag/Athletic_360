@@ -38,12 +38,37 @@ class Settings(BaseSettings):
     hmac_audit_key: str = "dev-only-change-me-hmac-audit-key"
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = 30
+    otp_ttl_seconds: int = 120
+    otp_resend_cooldown_seconds: int = 30
+    otp_max_attempts: int = 5
+    cookie_secure: bool = True
+
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    smtp_from_name: str = "Athletic_360"
+    smtp_use_tls: bool = True
+    smtp_use_ssl: bool = False
+    smtp_timeout_seconds: float = 10.0
+
+    seed_super_admin_email: str = ""
+    seed_super_admin_password: str = ""
+    seed_super_admin_name: str = "Platform Super Admin"
 
     cors_origins: list[str] = [
         "http://localhost:8081",
         "http://localhost:19006",
         "http://127.0.0.1:8081",
     ]
+
+    @field_validator("otp_ttl_seconds")
+    @classmethod
+    def _validate_otp_ttl(cls, value: int) -> int:
+        if not 60 <= value <= 120:
+            raise ValueError("OTP_TTL_SECONDS must be between 60 and 120 seconds.")
+        return value
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -71,6 +96,19 @@ class Settings(BaseSettings):
                 )
             if "*" in self.cors_origins:
                 raise ValueError("Wildcard CORS origins are disallowed in staging/production.")
+            if not self.cookie_secure:
+                raise ValueError("COOKIE_SECURE must be true in staging/production.")
+            if not self.smtp_host or not self.smtp_from_email:
+                raise ValueError(
+                    "SMTP_HOST and SMTP_FROM_EMAIL must be configured in staging/production."
+                )
+            if self.seed_super_admin_password and (
+                self.seed_super_admin_password in _INSECURE_DEFAULTS
+                or len(self.seed_super_admin_password) < 12
+            ):
+                raise ValueError(
+                    "SEED_SUPER_ADMIN_PASSWORD must be >= 12 chars and non-default."
+                )
         return self
 
 

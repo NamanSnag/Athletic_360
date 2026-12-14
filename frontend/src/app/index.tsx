@@ -9,11 +9,14 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { systemApi } from '@/lib/api';
+import { useAuthStore } from '@/stores/authStore';
 import { useTheme } from '@/theme';
 
 export default function OverviewScreen() {
   const { colors, spacing, typography } = useTheme();
   const router = useRouter();
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const user = useAuthStore((s) => s.user);
 
   const healthQuery = useQuery({
     queryKey: ['system', 'health'],
@@ -43,12 +46,25 @@ export default function OverviewScreen() {
             modular monolith.
           </Text>
           <View style={styles.actions}>
-            <Button label="Open Workspace" onPress={() => router.push('/dashboard')} />
-            <Button
-              label="Sign In Shell"
-              variant="outline"
-              onPress={() => router.push('/login')}
-            />
+            {accessToken && user ? (
+              <>
+                <Button label="My Profile" onPress={() => router.push('/profile' as never)} />
+                <Button
+                  label="Open Workspace"
+                  variant="secondary"
+                  onPress={() => router.push('/dashboard')}
+                />
+              </>
+            ) : (
+              <>
+                <Button label="Sign In" onPress={() => router.push('/login')} />
+                <Button
+                  label="Create Account"
+                  variant="secondary"
+                  onPress={() => router.push('/signup' as never)}
+                />
+              </>
+            )}
           </View>
         </Card>
 

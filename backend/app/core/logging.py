@@ -18,8 +18,15 @@ SENSITIVE_KEYS = frozenset(
         "cookie",
         "set-cookie",
         "otp",
+        "otp_code",
+        "challenge_token",
+        "smtp_password",
         "email",
         "phone",
+        "contact_phone",
+        "contact_email",
+        "guardian_name",
+        "date_of_birth",
     }
 )
 
