@@ -99,10 +99,17 @@ export function createApiClient(deps: ApiClientDeps) {
       let code = 'request_failed';
       let message = `Request failed with status ${response.status}`;
       try {
-        const body = (await response.json()) as { code?: string; message?: string; detail?: string };
+        const body = (await response.json()) as {
+          code?: string;
+          message?: string;
+          detail?: string | { msg?: string }[];
+        };
         if (body.code) code = body.code;
         if (body.message) message = body.message;
         else if (typeof body.detail === 'string') message = body.detail;
+        else if (Array.isArray(body.detail) && body.detail[0]?.msg) {
+          message = String(body.detail[0].msg);
+        }
       } catch {
         // Non-JSON error body
       }

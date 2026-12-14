@@ -1,0 +1,1 @@
+"""International tournaments domain module."""

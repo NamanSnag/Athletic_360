@@ -21,14 +21,16 @@
 - `app/api/v1/`: Versioned API router aggregating module routers.
 - `app/modules/<domain>/`: Self-contained domain modules (`models.py`, `schemas.py`, `service.py`, `router.py`) depending only on `app.core.*`, `app.modules.authz`, and `app.modules.audit`.
   - Phase 0 module initialized: `app/modules/sports_engine/` (registry foundation for `FR-0001`–`FR-0004`).
+  - Phase 1–3 onboarding & hierarchy modules implemented: `app/modules/auth/` (Argon2id signup with 2-minute SMTP email OTP, email + password JWT login, row-locked rotating refresh sessions), `app/modules/authz/` (RBAC roles, subtree/ancestor scope resolution), `app/modules/audit/` (`AuditLog`, `VerificationDecision`), `app/modules/organizations/` (36 seeded States, configurable `OrganizationType` levels, verified directory & hierarchy validation), `app/modules/profiles/` (`AthleteProfile` Rollball fields + minor safeguarding, `CoachProfile`, Association submission/resubmission, hierarchical approval queue).
+  - `app/core/email.py` & `app/core/rate_limit.py`: Real SMTP email sender (`SmtpEmailSender`) configured via `.env` and Redis fixed-window rate limiter; `app/scripts/seed_super_admin.py` for idempotent Super Admin seeding.
 
 ## Unified Frontend Conventions (`frontend/src/`)
 
-- `src/app/`: Expo Router layouts & route groups (`(public)/`, `(auth)/`, `(protected)/`)
+- `src/app/`: Expo Router layouts & route groups (`(auth)/login.tsx`, `signup.tsx`, `verify-otp.tsx`; `(protected)/_layout.tsx`, `profile.tsx`, `approvals.tsx`, `dashboard.tsx`)
 - `src/theme/`: Unified design tokens (`colors`, `spacing`, `radii`, `typography`, `shadows`) + `ThemeProvider` / `useTheme()` + responsive breakpoints
-- `src/lib/`: Env validation (`env.ts`), TanStack `QueryClient`, API client (`apiClient.ts` with timeout + single-flight `401` refresh lock), platform-aware token storage (`tokenStorage.native.ts` vs `tokenStorage.web.ts`)
-- `src/stores/`: Zustand global stores (`authStore.ts`) with generation guards against async logout/re-login races
-- `src/components/`: Responsive `AppShell` (desktop web sidebar + mobile bottom/top chrome) and themed accessible UI primitives (`Button`, `Card`, `Badge`, `ScreenContainer`)
+- `src/lib/`: Env validation (`env.ts`), OpenAPI-aligned domain types (`types.ts`), TanStack `QueryClient`, API client (`apiClient.ts` with timeout + single-flight `401` refresh lock), platform-aware token storage (`tokenStorage.native.ts` vs `tokenStorage.web.ts`)
+- `src/stores/`: Zustand global stores (`authStore.ts`) with root session hydration (`hydrateSessionOnce`), generation guards against async logout/re-login races, and cross-user `queryClient` isolation
+- `src/components/`: Responsive `AppShell` (desktop web sidebar + mobile bottom/top chrome) and themed accessible UI primitives (`Button`, `Card`, `Badge`, `ScreenContainer`, `TextField`, `SelectField`, `OtpCountdown`)
 
 ## Architecture Change Log
 
@@ -36,3 +38,4 @@
 | :--- | :--- | :--- | :--- |
 | Initial | Initialized AI coding workflow template & target stack docs | Setup | Template only |
 | 2026-12-07 | Scaffolded Athletic_360 Phase 0 foundation (`docker-compose.yml`, `backend/`, `frontend/` unified Expo Web+Mobile + `src/theme/`) | User direct build request | Foundation architecture + health/sports endpoints + theme/shell |
+| 2026-12-11 | Implemented signup/login with Argon2id + 2-minute SMTP email OTP (signup verification), email+password JWT login with persistent Zustand/refresh hydration, Rollball Player/Coach/Association profile onboarding, and hierarchical approval queue (`club/district -> state -> national -> international -> super_admin`) | `docs/handoffs/auth-otp-profile-hierarchy/PLAN.md` | Migration `0002`, `auth`/`authz`/`audit`/`organizations`/`profiles`, Expo `(auth)` + `(protected)` flows (`16/16` pytest, `11/11` jest) |

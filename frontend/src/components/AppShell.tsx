@@ -4,7 +4,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useAuthStore } from '@/stores/authStore';
+import { authApi } from '@/lib/api';
+import { hasAdminRole, useAuthStore } from '@/stores/authStore';
 import { useResponsive, useTheme } from '@/theme';
 
 export interface NavItem {
@@ -12,12 +13,6 @@ export interface NavItem {
   href: Href;
   icon: keyof typeof Ionicons.glyphMap;
 }
-
-const NAV_ITEMS: NavItem[] = [
-  { label: 'Overview', href: '/', icon: 'compass-outline' },
-  { label: 'Workspace', href: '/dashboard', icon: 'grid-outline' },
-  { label: 'Sign In', href: '/login', icon: 'person-circle-outline' },
-];
 
 interface AppShellProps {
   title: string;
@@ -35,11 +30,32 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
   const { isDesktop } = useResponsive();
   const pathname = usePathname();
   const router = useRouter();
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const roles = useAuthStore((s) => s.roles);
   const activeContext = useAuthStore((s) => s.activeContext);
+
+  const isAuthenticated = Boolean(accessToken);
+  const canReviewApprovals = hasAdminRole(roles);
+
+  const navItems: NavItem[] = isAuthenticated
+    ? [
+        { label: 'Profile', href: '/profile' as Href, icon: 'person-outline' },
+        ...(canReviewApprovals
+          ? [{ label: 'Approvals', href: '/approvals' as Href, icon: 'checkmark-done-outline' as const }]
+          : []),
+        { label: 'Workspace', href: '/dashboard' as Href, icon: 'grid-outline' },
+      ]
+    : [
+        { label: 'Overview', href: '/' as Href, icon: 'compass-outline' },
+        { label: 'Sign In', href: '/login' as Href, icon: 'person-circle-outline' },
+        { label: 'Sign Up', href: '/signup' as Href, icon: 'person-add-outline' },
+      ];
 
   const contextLabel = activeContext
     ? `${activeContext.role}${activeContext.organizationName ? ` · ${activeContext.organizationName}` : ''}`
-    : 'Guest · Public View';
+    : isAuthenticated
+      ? 'Signed In · Onboarding'
+      : 'Guest · Public View';
 
   const renderNavLink = (item: NavItem, compact = false) => {
     const hrefString = typeof item.href === 'string' ? item.href : String(item.href);
@@ -99,9 +115,30 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
                 Rollball-First Platform
               </Text>
             </View>
-            <View style={{ gap: spacing.xs }}>
-              {NAV_ITEMS.map((item) => renderNavLink(item))}
+            <View style={{ gap: spacing.xs, flex: 1 }}>
+              {navItems.map((item) => renderNavLink(item))}
             </View>
+            {isAuthenticated ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Sign Out"
+                onPress={async () => {
+                  await authApi.logout();
+                  router.replace('/login' as Href);
+                }}
+                style={[
+                  styles.sidebarItem,
+                  {
+                    borderRadius: radii.md,
+                    paddingHorizontal: spacing.md,
+                    paddingVertical: spacing.sm + 2,
+                  },
+                ]}
+              >
+                <Ionicons name="log-out-outline" size={18} color={colors.danger} />
+                <Text style={[typography.label, { color: colors.danger }]}>Sign Out</Text>
+              </Pressable>
+            ) : null}
           </View>
         ) : null}
 
@@ -158,7 +195,7 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
                 },
               ]}
             >
-              {NAV_ITEMS.map((item) => renderNavLink(item, true))}
+              {navItems.map((item) => renderNavLink(item, true))}
             </View>
           ) : null}
         </View>
